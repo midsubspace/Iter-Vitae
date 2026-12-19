@@ -52,7 +52,17 @@ struct TrackerDetail: View {
                     }
                 }
                 if tracker.kind == .habit {
-                    habitSections(now)
+                    if now < tracker.effectiveAnchor {
+                        Section("Scheduled habit") {
+                            Label("Your streak will begin automatically at the scheduled start.", systemImage: "calendar.badge.clock")
+                                .foregroundStyle(.secondary)
+                            if tracker.goalDays > 0 {
+                                LabeledContent("Streak goal", value: "\(tracker.goalDays) days")
+                            }
+                        }
+                    } else {
+                        habitSections(now)
+                    }
                 } else {
                     Section("Event") {
                         LabeledContent(tracker.kind == .recurring ? "First occurrence" : "Date", value: tracker.effectiveAnchor.formatted(date: .abbreviated, time: tracker.allDay ? .omitted : .shortened))
@@ -143,7 +153,12 @@ struct TrackerDetail: View {
             LabeledContent("Longest", value: TimeMath.durationDescription(max(current, lengths.max() ?? 0)))
             LabeledContent("Average completed", value: lengths.isEmpty ? "—" : TimeMath.durationDescription(lengths.reduce(0, +) / Double(lengths.count)))
             LabeledContent("Recorded resets", value: "\(lengths.count)")
-            Button { resetEditor = ResetDraft(date: Date()) } label: { Label("Record a reset", systemImage: "arrow.counterclockwise") }
+            Button {
+                let resetTime = Date()
+                if resetTime >= tracker.effectiveAnchor {
+                    resetEditor = ResetDraft(date: resetTime)
+                }
+            } label: { Label("Record a reset", systemImage: "arrow.counterclockwise") }
         }
         if tracker.costPerDay > 0 || tracker.minutesPerDay > 0 || tracker.occurrencesPerDay > 0 {
             Section {
@@ -231,7 +246,9 @@ struct ResetEditor: View {
     }
 
     private func save() {
-        guard draft.date >= tracker.effectiveAnchor, draft.date <= Date() else { error = "Choose a date between the tracker start and now."; return }
+        let now = Date()
+        guard now >= tracker.effectiveAnchor else { error = "This habit has not started yet."; return }
+        guard draft.date >= tracker.effectiveAnchor, draft.date <= now else { error = "Choose a date between the tracker start and now."; return }
         guard !tracker.resets.contains(where: { $0.id != draft.id && abs($0.date.timeIntervalSince(draft.date)) < 1 }) else {
             error = "A reset is already recorded for this time."; return
         }
