@@ -5,22 +5,25 @@
 Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original code and branding.
 
 ## Project identity
-- Bundle ID: `com.midsubspace.itervitae`
+- **Custom bundle ID (sideloading):** `com.midsubspace.itervitae`
 - SwiftUI, SwiftData, iOS 17+
-- Initial version 1.0, build 1
+- Version 1.0, initial build 1 (CI assigns the workflow run number)
 - No ads, subscriptions, purchases, mandatory accounts or tracker limits.
 - Local-first, offline functionality.
 - GitHub Actions macOS builds, unsigned IPA for sideloading; optional signed distribution later.
 
 ## Roadmap
 ### 1.0: Core
-- [ ] Unlimited habit trackers, live counters, custom start dates, names, icons, colors and presets
-- [ ] Money and time saved, occurrences avoided, relapse logging, streak history, longest and average streaks
-- [ ] Personal motivations, milestones, achievements, light/dark mode
-- [ ] Unlimited countdowns and count-ups, recurring events, automatic countdown-to-count-up conversion
-- [ ] Custom event dates/times, all-day events, custom backgrounds, categories/folders, pinned favorites, drag-and-drop sorting
-- [ ] Custom display units, completion history, percentage progress bars, full-screen counters
-- [ ] GitHub Actions build workflow
+- [x] Unlimited habit trackers, live counters, custom start dates, names, icons, colors and presets
+- [x] Estimated money and time saved, occurrences avoided, editable reset logging, streak history, longest and average completed streaks
+- [x] Personal motivations, duration milestones, light/dark mode
+- [x] Unlimited countdowns and count-ups, daily/weekly/monthly/yearly recurring events, combined countdown-to-count-up trackers
+- [x] Custom event dates/times, all-day events, user-defined categories, pinned favorites, manual drag-to-reorder in the unfiltered dashboard
+- [x] Configurable time display, date-derived history, percentage progress bars and full-screen counters
+- [x] On-device SwiftData persistence, edit/archive/restore/delete, confirmation for destructive tracker deletion
+- [x] GitHub Actions build workflow and calendar regression test source
+- [ ] Custom photo or image backgrounds, saved custom dashboards and nested folders
+- [ ] Device testing, accessibility review and 1.0 stable release confirmation
 
 ### 1.1: Reflection and reminders
 - [ ] Daily motivational quotes, reward goals, check-ins, journal, craving and trigger tracking
@@ -32,7 +35,7 @@ Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original co
 
 ### 1.3: Advanced
 - [ ] Optional iCloud sync, Apple Watch companion, advanced counter formatting, sharing cards
-- [ ] Archived trackers, gradual reduction goals, combined savings dashboard, custom achievements, emergency motivation, advanced comparisons
+- [ ] Gradual reduction goals, combined savings dashboard, custom achievements, emergency motivation, advanced comparisons
 - [ ] Apple Calendar and contact birthday integration, Live Activities subject to iOS limitations
 
 ## Technical principles
@@ -40,10 +43,10 @@ Persist dates and history rather than running background timers. Use calendar-aw
 
 ## Development log
 - 2026-12-18: Selected Iter Vitae (Journey of Life); established project scope and proposed roadmap.
-- Status: Planning only. No app source or build workflow yet. All unchecked features are planned, not implemented.
+- 2026-12-18: Version 1.0 Build 1 source implementation and unsigned IPA workflow. Checked roadmap entries indicate source implementation, not verification on a physical device. Build/test status must be confirmed in Actions.
 
 ## Selected design defaults
-User delegated remaining design decisions to the recommended approach. These are product decisions, not implemented features; release staging above remains in effect.
+User delegated remaining design decisions to the recommended approach. These product decisions guide implementation. The roadmap above identifies what is present in the source and what remains planned.
 
 - Unified dashboard by default, with categorized and custom dashboard options.
 - Dashboard, History, Statistics and Settings navigation.
@@ -61,3 +64,23 @@ User delegated remaining design decisions to the recommended approach. These are
 - Accessible controls, Dynamic Type, VoiceOver labels and reduced-motion support.
 - Confirm destructive deletion; preserve history and allow archiving when available.
 - Use original assets and interface; no unsupported medical benefit claims.
+
+## Building and installing version 1.0
+
+**Custom bundle identifier:** `com.midsubspace.itervitae`
+
+1. Open [Actions → Build iOS IPA](https://github.com/midsubspace/Iter-Vitae/actions/workflows/build-ios.yml).
+2. Select a successful build. Download the `IterVitae-v1.0-build-N` artifact and extract its ZIP to obtain the IPA.
+3. Use your preferred signing/sideloading tool. Keep the same custom bundle ID and signing identity for subsequent updates to retain the existing app container. An unsigned IPA is not directly installable until signed.
+
+The workflow compiles the Foundation calendar tests, builds with Xcode on macOS, verifies the bundle identifier and build number, and packages an unsigned device IPA. No Apple developer credentials are stored in the repository. It supports manual runs and runs on pushes to main. The build number is the workflow run number; the marketing version is 1.0.
+
+For local macOS development, run `python3 scripts/generate_icon.py` before opening `IterVitae.xcodeproj`. The original icon is generated from source, not copied from another app. To run the date tests directly: `swiftc -swift-version 5 IterVitae/TimeMath.swift Tests/TimeMathTests.swift -o /tmp/IterVitaeTimeTests && /tmp/IterVitaeTimeTests`.
+
+## Build 1 behavior and remaining work
+
+- Current streak calculations use the latest reset. Reset records can be corrected or removed; savings estimates apply to the current streak rather than lifetime totals. Average streak uses completed streaks only; the longest includes the current streak.
+- Recurring events calculate dates from their original anchor. Past scheduled occurrences are derived, not confirmation of attendance, and history shows at most 30 per recurring tracker. All-day dates use local calendar midnight. Recurrence and time displays follow the device calendar/time zone.
+- The dashboard defaults to cards; switch to compact rows and filter by type or category. Pin favorites above other trackers. For manual ordering, select All, clear category filtering, choose Manual sorting and tap Edit. Saved custom dashboards, nested folders and custom image backgrounds are still planned.
+- This release does not implement reminders, journals, widgets, lock, backups/export, iCloud or Apple Watch. Local records may be lost if the app is deleted. No health benefits or outcomes are promised.
+- Physical iPhone testing remains necessary. The first tests should cover creation/editing of each tracker type, restart persistence, recurring February/leap-day events, reset correction, archive/restore and countdown completion.
