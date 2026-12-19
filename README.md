@@ -41,3 +41,23 @@ Persist dates and history rather than running background timers. Use calendar-aw
 ## Development log
 - 2026-12-18: Selected Iter Vitae (Journey of Life); established project scope and proposed roadmap.
 - Status: Planning only. No app source or build workflow yet. All unchecked features are planned, not implemented.
+
+## Selected design defaults
+User delegated remaining design decisions to the recommended approach. These are product decisions, not implemented features; release staging above remains in effect.
+
+- Unified dashboard by default, with categorized and custom dashboard options.
+- Dashboard, History, Statistics and Settings navigation.
+- Card layout by default; compact list alternative.
+- Unlimited trackers and custom categories; built-in categories, favorites, manual/alphabetical/date/duration sorting.
+- System appearance by default, with light/dark overrides.
+- Configurable years/months/days/hours/minutes/seconds display; custom icons, colors and backgrounds.
+- Preserve complete streak history when resetting habits; allow corrections to logged events.
+- Completed countdown behavior selectable: stop at zero, count up, archive, or repeat where applicable.
+- Daily/weekly/monthly/yearly recurrence, custom intervals in later stage.
+- Regional currency default with manual override; savings are estimates based on user inputs.
+- Optional per-tracker notifications, no mandatory permissions.
+- Local-first storage, optional app lock, export/import and backup; optional cloud sync off by default.
+- No ads, paywalls, subscriptions, mandatory accounts or analytics by default.
+- Accessible controls, Dynamic Type, VoiceOver labels and reduced-motion support.
+- Confirm destructive deletion; preserve history and allow archiving when available.
+- Use original assets and interface; no unsupported medical benefit claims.
