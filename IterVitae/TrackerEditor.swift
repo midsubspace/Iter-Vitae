@@ -197,6 +197,6 @@ struct TrackerEditor: View {
         t.note = note; t.costPerDay = cost; t.minutesPerDay = minutes; t.occurrencesPerDay = occurrences
         t.currencyCode = code; t.goalDays = goalDays; t.progressStart = progressStart
         if existing == nil { context.insert(t) }
-        do { try context.save(); dismiss() } catch { context.rollback(); self.error = error.localizedDescription }
+        do { try context.save(); WidgetSync.refresh(context); dismiss() } catch { context.rollback(); self.error = error.localizedDescription }
     }
 }
