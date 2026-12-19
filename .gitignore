@@ -1,0 +1,7 @@
+.DS_Store
+DerivedData/
+build/
+*.ipa
+*.xcuserstate
+xcuserdata/
+IterVitae/Assets.xcassets/AppIcon.appiconset/AppIcon.png
