@@ -108,6 +108,7 @@ struct StatisticsView: View {
 }
 
 struct SettingsView: View {
+    @Environment(\.modelContext) private var context
     @AppStorage("appearance") private var appearance = "System"
     @AppStorage("dashboardLayout") private var layout = "Cards"
     @AppStorage("defaultCounterFormat") private var format = CounterFormat.detailed.rawValue
@@ -131,6 +132,13 @@ struct SettingsView: View {
                 Label("No account required", systemImage: "person.crop.circle.badge.checkmark")
                 Label("No ads or analytics", systemImage: "hand.raised")
             } header: { Text("Privacy") } footer: { Text("Your tracker data is saved locally. Backup, export and optional sync are planned for later releases. Deleting the app can delete its data.") }
+            Section {
+                LabeledContent("Shared container", value: WidgetData.fileURL == nil ? "Unavailable" : "Available")
+                Button("Refresh Home Screen widgets") { WidgetSync.refresh(context, force: true) }
+                    .disabled(WidgetData.fileURL == nil)
+            } header: { Text("Widgets") } footer: {
+                Text("Add an Iter Vitae widget from the iOS Home Screen gallery. Touch and hold it, then choose Edit Widget to select a tracker. Widget data requires matching App Group signing.")
+            }
             Section("About") {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
                 LabeledContent("Build", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1")
