@@ -82,7 +82,11 @@ struct TrackerEditor: View {
                         }
                     }
                 } header: { Text("Timing") } footer: {
-                    Text(kind == .recurring ? "Repeats are anchored to the original date. Short months use the nearest valid date." : "All-day dates use local midnight. Live counters are calculated from saved dates.")
+                    if kind == .habit {
+                        Text("You can choose a past, current, or future start date. A future habit counts down to its start, then automatically begins its streak. All-day dates use local midnight.")
+                    } else {
+                        Text(kind == .recurring ? "Repeats are anchored to the original date. Short months use the nearest valid date." : "All-day dates use local midnight. Live counters are calculated from saved dates.")
+                    }
                 }
                 Section("Personalize") {
                     TextField("Category (optional)", text: $category)
@@ -172,7 +176,6 @@ struct TrackerEditor: View {
 
     private func save() {
         guard titleValid else { return }
-        if kind == .habit, anchor > Date() { error = "A habit start date cannot be in the future."; return }
         if kind == .habit, let first = existing?.resets.map(\.date).min(), anchor > first {
             error = "The start date must be on or before your earliest recorded reset."; return
         }
