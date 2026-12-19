@@ -14,7 +14,7 @@ Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original co
 
 ## Roadmap
 ### 1.0: Core
-- [x] Unlimited habit trackers, live counters, custom start dates, names, icons, colors and presets
+- [x] Unlimited habit trackers, live counters, custom start dates (including future starts with an automatic countdown-to-streak transition), names, icons, colors and presets
 - [x] Estimated money and time saved, occurrences avoided, editable reset logging, streak history, longest and average completed streaks
 - [x] Personal motivations, duration milestones, light/dark mode
 - [x] Unlimited countdowns and count-ups, daily/weekly/monthly/yearly recurring events, combined countdown-to-count-up trackers
@@ -45,6 +45,8 @@ Persist dates and history rather than running background timers. Use calendar-aw
 - 2026-12-18: Selected Iter Vitae (Journey of Life); established project scope and proposed roadmap.
 - 2026-12-18: Version 1.0 Build 1 source implementation and unsigned IPA workflow. Checked roadmap entries indicate source implementation, not verification on a physical device. Build 1 failed to compile due to a History screen SwiftUI section declaration; the date regression tests passed.
 - 2026-12-18: Version 1.0 Build 2 corrected the section declaration. Calendar tests, unsigned device compilation, bundle-ID/build-number validation, IPA ZIP integrity check and artifact upload all passed. [Successful Build 2](https://github.com/midsubspace/Iter-Vitae/actions/runs/50449328419). Physical device testing is pending.
+
+- Scheduled-habit update: habits may be created or edited with future start dates. A countdown is displayed until the start, then the same tracker becomes a normal streak at zero. Reset recording, savings, goal progress and milestones do not begin before the scheduled time. Existing reset history must still be preserved. Regression tests cover the before/at/after-start transition.
 
 ## Selected design defaults
 User delegated remaining design decisions to the recommended approach. These product decisions guide implementation. The roadmap above identifies what is present in the source and what remains planned.
@@ -80,7 +82,7 @@ The workflow compiles the Foundation calendar tests, builds with Xcode on macOS,
 
 For local macOS development, run `python3 scripts/generate_icon.py` before opening `IterVitae.xcodeproj`. The original icon is generated from source, not copied from another app. To run the date tests directly: `swiftc -swift-version 5 IterVitae/TimeMath.swift Tests/TimeMathTests.swift -o /tmp/IterVitaeTimeTests && /tmp/IterVitaeTimeTests`.
 
-## Build 1 behavior and remaining work
+## Core behavior and remaining work
 
 - Current streak calculations use the latest reset. Reset records can be corrected or removed; savings estimates apply to the current streak rather than lifetime totals. Average streak uses completed streaks only; the longest includes the current streak.
 - Recurring events calculate dates from their original anchor. Past scheduled occurrences are derived, not confirmation of attendance, and history shows at most 30 per recurring tracker. All-day dates use local calendar midnight. Recurrence and time displays follow the device calendar/time zone.
