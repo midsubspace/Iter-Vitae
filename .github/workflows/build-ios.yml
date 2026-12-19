@@ -1,0 +1,47 @@
+name: Build iOS IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Generate original app icon
+        run: python3 scripts/generate_icon.py
+      - name: Test time calculations
+        run: |
+          swiftc -swift-version 5 IterVitae/TimeMath.swift Tests/TimeMathTests.swift -o "$RUNNER_TEMP/TimeMathTests"
+          "$RUNNER_TEMP/TimeMathTests"
+      - name: Build unsigned device application
+        run: |
+          set -o pipefail
+          xcodebuild -project IterVitae.xcodeproj -scheme IterVitae \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/IterVitaeBuild" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package and validate IPA
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/IterVitaeBuild/Build/Products/Release-iphoneos/IterVitae.app"
+          test -f "$app/IterVitae"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.midsubspace.itervitae"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")" = "$GITHUB_RUN_NUMBER"
+          mkdir -p build/Payload
+          cp -R "$app" build/Payload/
+          cd build
+          /usr/bin/zip -qr "IterVitae-v1.0-build-${GITHUB_RUN_NUMBER}.ipa" Payload
+          unzip -t "IterVitae-v1.0-build-${GITHUB_RUN_NUMBER}.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IterVitae-v1.0-build-${{ github.run_number }}
+          path: build/*.ipa
+          if-no-files-found: error
