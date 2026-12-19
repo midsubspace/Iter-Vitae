@@ -73,8 +73,7 @@ import SwiftUI
     }
 
     func streakSeconds(at now: Date) -> Double {
-        let start = TimeMath.validResets(start: effectiveAnchor, entries: resets, now: now).last?.date ?? effectiveAnchor
-        return max(0, now.timeIntervalSince(start))
+        TimeMath.currentStreakSeconds(start: effectiveAnchor, entries: resets, now: now)
     }
 
     func streaks(at now: Date) -> [TimeInterval] {
@@ -84,7 +83,7 @@ import SwiftUI
     func progress(at now: Date) -> Double? {
         let cal = Calendar.current
         if kind == .habit || kind == .countUp {
-            guard goalDays > 0 else { return nil }
+            guard goalDays > 0, kind != .habit || now >= effectiveAnchor else { return nil }
             let start = kind == .habit ? (TimeMath.validResets(start: effectiveAnchor, entries: resets, now: now).last?.date ?? effectiveAnchor) : effectiveAnchor
             guard let end = cal.date(byAdding: .day, value: goalDays, to: start) else { return nil }
             return TimeMath.progress(from: start, to: end, now: now)
