@@ -7,7 +7,7 @@ Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original co
 ## Project identity
 - **Custom bundle ID (sideloading):** `com.midsubspace.itervitae`
 - SwiftUI, SwiftData, iOS 17+
-- Version 1.0, latest successful build 3 (CI assigns the workflow run number)
+- Version 1.0, latest successful build 4 (CI assigns the workflow run number)
 - No ads, subscriptions, purchases, mandatory accounts or tracker limits.
 - Local-first, offline functionality.
 - GitHub Actions macOS builds, unsigned IPA for sideloading; optional signed distribution later.
@@ -49,7 +49,7 @@ Persist dates and history rather than running background timers. Use calendar-aw
 
 - 2026-12-18: Version 1.0 Build 3 scheduled-habit update: habits may be created or edited with future start dates. A countdown is displayed until the start, then the same tracker becomes a normal streak at zero. Reset recording, savings, goal progress and milestones do not begin before the scheduled time. Existing reset history must still be preserved. Regression tests covering the before/at/after-start transition, Xcode compilation, package verification and artifact upload all passed. Physical iPhone testing remains pending. [Successful Build 3](https://github.com/midsubspace/Iter-Vitae/actions/runs/50451154863).
 
-- Home Screen widgets update: configurable tracker widgets with dynamic date display, future habit transitions, on-device snapshot synchronization after edits, and embedded WidgetKit extension. App and widget keep the same App Group; no change to the existing SwiftData schema or original local database location.
+- 2026-12-18: Version 1.0 Build 4 Home Screen widgets update: configurable tracker widgets with dynamic date display, future habit transitions, on-device snapshot synchronization after edits, and embedded WidgetKit extension. App and widget keep the same App Group; no change to the existing SwiftData schema or original local database location. Widget and calendar tests, Xcode compilation, embedded extension/bundle identifier verification and IPA artifact upload all passed. [Successful Build 4](https://github.com/midsubspace/Iter-Vitae/actions/runs/50451645496). Signed installation and physical widget testing remain pending.
 
 ## Selected design defaults
 User delegated remaining design decisions to the recommended approach. These product decisions guide implementation. The roadmap above identifies what is present in the source and what remains planned.
@@ -73,7 +73,7 @@ User delegated remaining design decisions to the recommended approach. These pro
 
 ## Building and installing version 1.0
 
-Latest successful artifact: [IterVitae-v1.0-build-3](https://github.com/midsubspace/Iter-Vitae/actions/runs/50451154863/artifacts/17294732170) (unsigned IPA inside artifact ZIP).
+Latest successful artifact: [IterVitae-v1.0-build-4](https://github.com/midsubspace/Iter-Vitae/actions/runs/50451645496/artifacts/17294299804) (unsigned IPA inside artifact ZIP).
 
 **Custom bundle identifier:** `com.midsubspace.itervitae`
 
