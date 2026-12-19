@@ -42,7 +42,7 @@ struct HistoryView: View {
                 if records.isEmpty {
                     ContentUnavailableView("No history yet", systemImage: "clock.arrow.circlepath", description: Text("Reset records and reached event dates will appear here.")).listRowBackground(Color.clear)
                 } else {
-                    Section("Recent history") {
+                    Section {
                         ForEach(records) { item in
                             NavigationLink { TrackerDetail(tracker: item.tracker) } label: {
                                 HStack(spacing: 12) {
@@ -56,7 +56,7 @@ struct HistoryView: View {
                                 }
                             }
                         }
-                    } footer: { Text("Event history is derived from scheduled dates; up to 30 recent occurrences are shown per recurring tracker.") }
+                    } header: { Text("Recent history") } footer: { Text("Event history is derived from scheduled dates; up to 30 recent occurrences are shown per recurring tracker.") }
                 }
             }.listStyle(.insetGrouped)
         }
