@@ -9,7 +9,7 @@ struct IterVitaeApp: App {
 
     init() {
         do {
-            let config = ModelConfiguration("IterVitae", cloudKitDatabase: .none)
+            let config = ModelConfiguration("IterVitae", groupContainer: .none, cloudKitDatabase: .none)
             container = try ModelContainer(for: Tracker.self, configurations: config)
             storageError = nil
         } catch {
@@ -35,6 +35,8 @@ struct IterVitaeApp: App {
 }
 
 struct RootView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     var body: some View {
         TabView {
             NavigationStack { DashboardView() }
@@ -45,6 +47,10 @@ struct RootView: View {
                 .tabItem { Label("Statistics", systemImage: "chart.bar.xaxis") }
             NavigationStack { SettingsView() }
                 .tabItem { Label("Settings", systemImage: "gearshape") }
+        }
+        .task { WidgetSync.refresh(context) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { WidgetSync.refresh(context) }
         }
     }
 }
