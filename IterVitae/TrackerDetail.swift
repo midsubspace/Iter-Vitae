@@ -132,7 +132,7 @@ struct TrackerDetail: View {
         .confirmationDialog("Permanently delete this tracker and all its history?", isPresented: $deleting, titleVisibility: .visible) {
             Button("Delete tracker", role: .destructive) {
                 context.delete(tracker)
-                do { try context.save(); dismiss() } catch { context.rollback(); self.error = error.localizedDescription }
+                do { try context.save(); WidgetSync.refresh(context); dismiss() } catch { context.rollback(); self.error = error.localizedDescription }
             }
         }
         .confirmationDialog("Remove this reset record?", isPresented: Binding(get: { removeReset != nil }, set: { if !$0 { removeReset = nil } }), titleVisibility: .visible) {
@@ -207,7 +207,7 @@ struct TrackerDetail: View {
     }
 
     private func save() {
-        do { try context.save() } catch { context.rollback(); self.error = error.localizedDescription }
+        do { try context.save(); WidgetSync.refresh(context) } catch { context.rollback(); self.error = error.localizedDescription }
     }
 }
 
@@ -255,6 +255,6 @@ struct ResetEditor: View {
         var entries = tracker.resets.filter { $0.id != draft.id }
         entries.append(ResetEntry(id: draft.id, date: draft.date, note: draft.note))
         tracker.resets = entries
-        do { try context.save(); dismiss() } catch { context.rollback(); self.error = error.localizedDescription }
+        do { try context.save(); WidgetSync.refresh(context); dismiss() } catch { context.rollback(); self.error = error.localizedDescription }
     }
 }
