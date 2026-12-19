@@ -85,13 +85,18 @@ struct StatisticsView: View {
                         NavigationLink { TrackerDetail(tracker: t) } label: {
                             VStack(alignment: .leading, spacing: 10) {
                                 Label(t.title, systemImage: t.icon).font(.headline).foregroundStyle(t.tint)
-                                let current = t.streakSeconds(at: now)
-                                let streaks = t.streaks(at: now)
-                                let best = max(current, streaks.max() ?? 0)
-                                LabeledContent("Current", value: TimeMath.durationDescription(current))
-                                ProgressView(value: best > 0 ? current / best : 0).tint(t.tint)
-                                LabeledContent("Longest", value: TimeMath.durationDescription(best))
-                                LabeledContent("Completed average", value: streaks.isEmpty ? "—" : TimeMath.durationDescription(streaks.reduce(0, +) / Double(streaks.count)))
+                                if now < t.effectiveAnchor {
+                                    LabeledContent("Starts in", value: TimeMath.durationDescription(t.reading(at: now).seconds))
+                                    Text("Streak not started").font(.caption).foregroundStyle(.secondary)
+                                } else {
+                                    let current = t.streakSeconds(at: now)
+                                    let streaks = t.streaks(at: now)
+                                    let best = max(current, streaks.max() ?? 0)
+                                    LabeledContent("Current", value: TimeMath.durationDescription(current))
+                                    ProgressView(value: best > 0 ? current / best : 0).tint(t.tint)
+                                    LabeledContent("Longest", value: TimeMath.durationDescription(best))
+                                    LabeledContent("Completed average", value: streaks.isEmpty ? "—" : TimeMath.durationDescription(streaks.reduce(0, +) / Double(streaks.count)))
+                                }
                             }.padding(.vertical, 4)
                         }
                     }
