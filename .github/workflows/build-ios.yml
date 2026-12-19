@@ -17,7 +17,7 @@ jobs:
         run: python3 scripts/generate_icon.py
       - name: Test time calculations
         run: |
-          swiftc -swift-version 5 IterVitae/TimeMath.swift Tests/TimeMathTests.swift -o "$RUNNER_TEMP/TimeMathTests"
+          swiftc -swift-version 5 IterVitae/TimeMath.swift IterVitae/WidgetData.swift Tests/TimeMathTests.swift -o "$RUNNER_TEMP/TimeMathTests"
           "$RUNNER_TEMP/TimeMathTests"
       - name: Build unsigned device application
         run: |
@@ -33,9 +33,17 @@ jobs:
           set -euo pipefail
           app="$RUNNER_TEMP/IterVitaeBuild/Build/Products/Release-iphoneos/IterVitae.app"
           test -f "$app/IterVitae"
+          widget="$app/PlugIns/IterVitaeWidgets.appex"
+          test -f "$widget/IterVitaeWidgets"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$widget/Info.plist")" = "com.midsubspace.itervitae.widgets"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$widget/Info.plist")" = "$GITHUB_RUN_NUMBER"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$widget/Info.plist")" = "com.apple.widgetkit-extension"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.application-groups:0' IterVitae/IterVitae.entitlements)" = "group.com.midsubspace.itervitae"
+          cmp IterVitae/IterVitae.entitlements IterVitaeWidgets/IterVitaeWidgets.entitlements
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.midsubspace.itervitae"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")" = "$GITHUB_RUN_NUMBER"
-          mkdir -p build/Payload
+          mkdir -p build/Payload build/signing
+          cp IterVitae/IterVitae.entitlements IterVitaeWidgets/IterVitaeWidgets.entitlements build/signing/
           cp -R "$app" build/Payload/
           cd build
           /usr/bin/zip -qr "IterVitae-v1.0-build-${GITHUB_RUN_NUMBER}.ipa" Payload
@@ -43,5 +51,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: IterVitae-v1.0-build-${{ github.run_number }}
-          path: build/*.ipa
+          path: |
+            build/*.ipa
+            build/signing/
           if-no-files-found: error
