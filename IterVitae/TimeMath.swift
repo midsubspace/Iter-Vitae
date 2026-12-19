@@ -94,6 +94,12 @@ enum TimeMath {
         entries.filter { $0.date >= start && $0.date <= now }.sorted { $0.date < $1.date }
     }
 
+    static func currentStreakSeconds(start: Date, entries: [ResetEntry], now: Date) -> TimeInterval {
+        guard now >= start else { return 0 }
+        let latestStart = validResets(start: start, entries: entries, now: now).last?.date ?? start
+        return max(0, now.timeIntervalSince(latestStart))
+    }
+
     static func completedStreaks(start: Date, entries: [ResetEntry], now: Date) -> [TimeInterval] {
         var previous = start
         return validResets(start: start, entries: entries, now: now).map {
