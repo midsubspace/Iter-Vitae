@@ -168,7 +168,7 @@ struct DashboardView: View {
     }
 
     private func save() {
-        do { try context.save() } catch { self.error = error.localizedDescription; context.rollback() }
+        do { try context.save(); WidgetSync.refresh(context) } catch { self.error = error.localizedDescription; context.rollback() }
     }
 }
 
