@@ -52,6 +52,16 @@ struct TimeMathTests {
         let next = TimeMath.occurrence(anchor: spring, rule: .daily, index: 1, calendar: local)
         check(local.component(.hour, from: next) == 12, "Daily recurrence preserves local hour across DST")
         check(next.timeIntervalSince(spring) == 23 * 3600, "DST calendar day has 23 elapsed hours")
-        print("All TimeMath checks passed.")
+        let scheduledWidget = WidgetTracker(id: "scheduled", title: "Upcoming habit", kindRaw: TrackerKind.habit.rawValue, anchor: futureStart, lastReset: nil, recurrenceRaw: RepeatRule.yearly.rawValue, endRaw: EndBehavior.stop.rawValue, icon: "leaf", favorite: true, archived: false, order: 1)
+        check(scheduledWidget.reading(at: beforeStart).label == "Starts in", "Widget shows scheduled habit countdown")
+        check(scheduledWidget.transition(after: beforeStart) == futureStart, "Widget schedules start transition")
+        check(scheduledWidget.reading(at: afterStart).seconds == 120, "Widget counts up after scheduled start")
+        check(scheduledWidget.transition(after: afterStart) == nil, "Active streak needs no scheduled transition")
+        let archivedWidget = WidgetTracker(id: "archived", title: "Past event", kindRaw: TrackerKind.countdown.rawValue, anchor: futureStart, lastReset: nil, recurrenceRaw: RepeatRule.yearly.rawValue, endRaw: EndBehavior.archive.rawValue, icon: "clock", favorite: false, archived: false, order: 0)
+        check(WidgetData.active([archivedWidget, scheduledWidget], at: beforeStart).map(\.id) == ["scheduled", "archived"], "Widget chooses pinned tracker first")
+        check(WidgetData.active([archivedWidget, scheduledWidget], at: afterStart).map(\.id) == ["scheduled"], "Completed auto-archived countdown is excluded")
+        let encodedWidget = try! JSONEncoder().encode(scheduledWidget)
+        check(try! JSONDecoder().decode(WidgetTracker.self, from: encodedWidget) == scheduledWidget, "Widget snapshot round trip")
+        print("All TimeMath and widget snapshot checks passed.")
     }
 }
