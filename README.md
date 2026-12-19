@@ -30,7 +30,8 @@ Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original co
 - [ ] Progress charts, calendar history, custom reminders, event notifications and flexible recurrence intervals
 
 ### 1.2: Widgets and privacy
-- [ ] Home and Lock Screen widgets for habits and events
+- [x] Small, medium and large configurable Home Screen widgets for habits and events (requires compatible App Group signing)
+- [ ] Lock Screen widgets
 - [ ] Face ID/PIN protection, CSV/JSON export, backup and restore
 
 ### 1.3: Advanced
@@ -47,6 +48,8 @@ Persist dates and history rather than running background timers. Use calendar-aw
 - 2026-12-18: Version 1.0 Build 2 corrected the section declaration. Calendar tests, unsigned device compilation, bundle-ID/build-number validation, IPA ZIP integrity check and artifact upload all passed. [Successful Build 2](https://github.com/midsubspace/Iter-Vitae/actions/runs/50449328419). Physical device testing is pending.
 
 - 2026-12-18: Version 1.0 Build 3 scheduled-habit update: habits may be created or edited with future start dates. A countdown is displayed until the start, then the same tracker becomes a normal streak at zero. Reset recording, savings, goal progress and milestones do not begin before the scheduled time. Existing reset history must still be preserved. Regression tests covering the before/at/after-start transition, Xcode compilation, package verification and artifact upload all passed. Physical iPhone testing remains pending. [Successful Build 3](https://github.com/midsubspace/Iter-Vitae/actions/runs/50451154863).
+
+- Home Screen widgets update: configurable tracker widgets with dynamic date display, future habit transitions, on-device snapshot synchronization after edits, and embedded WidgetKit extension. App and widget keep the same App Group; no change to the existing SwiftData schema or original local database location.
 
 ## Selected design defaults
 User delegated remaining design decisions to the recommended approach. These product decisions guide implementation. The roadmap above identifies what is present in the source and what remains planned.
@@ -80,12 +83,24 @@ Latest successful artifact: [IterVitae-v1.0-build-3](https://github.com/midsubsp
 
 The workflow compiles the Foundation calendar tests, builds with Xcode on macOS, verifies the bundle identifier and build number, and packages an unsigned device IPA. No Apple developer credentials are stored in the repository. It supports manual runs and runs on pushes to main. The build number is the workflow run number; the marketing version is 1.0.
 
-For local macOS development, run `python3 scripts/generate_icon.py` before opening `IterVitae.xcodeproj`. The original icon is generated from source, not copied from another app. To run the date tests directly: `swiftc -swift-version 5 IterVitae/TimeMath.swift Tests/TimeMathTests.swift -o /tmp/IterVitaeTimeTests && /tmp/IterVitaeTimeTests`.
+For local macOS development, run `python3 scripts/generate_icon.py` before opening `IterVitae.xcodeproj`. The original icon is generated from source, not copied from another app. To run the date tests directly: `swiftc -swift-version 5 IterVitae/TimeMath.swift IterVitae/WidgetData.swift Tests/TimeMathTests.swift -o /tmp/IterVitaeTimeTests && /tmp/IterVitaeTimeTests`.
 
 ## Core behavior and remaining work
 
 - Current streak calculations use the latest reset. Reset records can be corrected or removed; savings estimates apply to the current streak rather than lifetime totals. Average streak uses completed streaks only; the longest includes the current streak.
 - Recurring events calculate dates from their original anchor. Past scheduled occurrences are derived, not confirmation of attendance, and history shows at most 30 per recurring tracker. All-day dates use local calendar midnight. Recurrence and time displays follow the device calendar/time zone.
 - The dashboard defaults to cards; switch to compact rows and filter by type or category. Pin favorites above other trackers. For manual ordering, select All, clear category filtering, choose Manual sorting and tap Edit. Saved custom dashboards, nested folders and custom image backgrounds are still planned.
-- This release does not implement reminders, journals, widgets, lock, backups/export, iCloud or Apple Watch. Local records may be lost if the app is deleted. No health benefits or outcomes are promised.
+- This release does not implement reminders, journals, Lock Screen widgets, lock, backups/export, iCloud or Apple Watch. Local records may be lost if the app is deleted. No health benefits or outcomes are promised.
 - Physical iPhone testing remains necessary. The first tests should cover creation/editing of each tracker type, restart persistence, recurring February/leap-day events, reset correction, archive/restore and countdown completion.
+
+## Home Screen widgets
+
+- App bundle ID: `com.midsubspace.itervitae`
+- Widget extension bundle ID: `com.midsubspace.itervitae.widgets`
+- Shared App Group: `group.com.midsubspace.itervitae`
+
+After installing a compatible signed build, open the app at least once. Touch and hold the iOS Home Screen, add Iter Vitae from the widget gallery, and choose small, medium or large. Touch and hold the widget and choose Edit Widget to select a tracker. With no selection, it shows the first pinned or active tracker. A deleted or archived selection is shown as unavailable rather than silently displaying another tracker.
+
+The widget uses system-managed live date text and scheduled timeline entries. iOS can delay actual timeline updates, especially at transitions; the main app always recomputes from the saved dates. Widget displays may be visible to someone looking at your Home Screen. Only the minimum tracker display data is projected into the shared container; no habit notes, spending rates or full reset history are copied.
+
+**Sideloading:** The IPA is unsigned and must be re-signed. Both the app and extension must be signed for the same team and provisioned with the exact shared App Group above. The artifact includes matching entitlements for signing. Sideloaders that strip the extension, omit App Groups, or rewrite the group ID may not support functioning widgets; free personal signing may not grant this capability. If Settings → Widgets reports an unavailable shared container, the main app still uses the original local database but widgets will not have tracker data. Do not delete the existing app just to troubleshoot widgets. No paid app subscription is required; Apple provisioning costs/limitations are separate.
