@@ -48,9 +48,9 @@ struct RootView: View {
             NavigationStack { SettingsView() }
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
-        .task { WidgetSync.refresh(context) }
+        .task { WidgetSync.refresh(context); LocalBackup.daily(context) }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { WidgetSync.refresh(context) }
+            if phase == .active { WidgetSync.refresh(context); LocalBackup.daily(context) }
         }
     }
 }
