@@ -7,7 +7,7 @@ Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original co
 ## Project identity
 - **Custom bundle ID (sideloading):** `com.midsubspace.itervitae`
 - SwiftUI, SwiftData, iOS 17+
-- Version 1.0, latest successful build 8 (first successful TestFlight upload) (CI assigns the workflow run number)
+- Version 1.0, latest successful build 8 (TestFlight installation, backup restore and Home Screen widget verified by owner) (CI assigns the workflow run number)
 - No ads, subscriptions, purchases, mandatory accounts or tracker limits.
 - Local-first, offline functionality.
 - GitHub Actions macOS builds, unsigned IPA for sideloading; signed TestFlight distribution on main.
@@ -92,7 +92,7 @@ For local macOS development, run `python3 scripts/generate_icon.py` before openi
 - Recurring events calculate dates from their original anchor. Past scheduled occurrences are derived, not confirmation of attendance, and history shows at most 30 per recurring tracker. All-day dates use local calendar midnight. Recurrence and time displays follow the device calendar/time zone.
 - The dashboard defaults to cards; switch to compact rows and filter by type or category. Pin favorites above other trackers. For manual ordering, select All, clear category filtering, choose Manual sorting and tap Edit. Saved custom dashboards, nested folders and custom image backgrounds are still planned.
 - This release does not implement reminders, journals, Lock Screen widgets, lock, automatic cloud synchronization or Apple Watch. Local records may be lost if the app is deleted. No health benefits or outcomes are promised.
-- Physical iPhone testing remains necessary. The first tests should cover creation/editing of each tracker type, restart persistence, recurring February/leap-day events, reset correction, archive/restore and countdown completion.
+- Build 8 owner testing confirmed TestFlight installation, backup restoration and a working Home Screen widget. Further physical iPhone regression testing should cover creation/editing of each tracker type, restart persistence, recurring February/leap-day events, reset correction, archive/restore and countdown completion.
 
 ## Home Screen widgets
 
@@ -106,7 +106,7 @@ The widget uses system-managed live date text and scheduled timeline entries. iO
 
 **Sideloading:** The IPA is unsigned and must be re-signed. Both the app and extension must be signed for the same team and provisioned with the exact shared App Group above. The artifact includes matching entitlements for signing. Sideloaders that strip the extension, omit App Groups, or rewrite the group ID may not support functioning widgets; free personal signing may not grant this capability. If Settings → Widgets reports an unavailable shared container, the main app still uses the original local database but widgets will not have tracker data. Do not delete the existing app just to troubleshoot widgets. No paid app subscription is required; Apple provisioning costs/limitations are separate.
 
-## Build 5 backup update (CI passed; device testing pending)
+## Build 5 backup update (CI passed; restore verified on Build 8)
 Settings → Backup and restore supports JSON export/import through Files, including iCloud Drive and installed third-party providers. Restore previews date/count, validates records and creates a local safety copy before replacing data. Optional daily local backups retain seven copies. No schema or bundle ID changes. Cloud export is manual; automatic cloud backups, encryption and live sync remain planned. JSON exports contain sensitive information; store privately. Verify a cloud export and restore before changing signing identities. Local copies alone do not survive uninstall.
 
 ## TestFlight distribution (Build 6 onward)
@@ -127,4 +127,14 @@ Both profiles must authorize `group.com.midsubspace.itervitae`, use the same App
 - `BUILD_PROVISION_PROFILE_BASE64`, `WIDGET_PROVISION_PROFILE_BASE64`
 - `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY` (raw P8 contents or Base64 of the P8 file)
 
-Build 6 unsigned compilation passed; initial signed attempts failed during P12 import (corrected by using compatible PKCS#12 encryption) and profile lookup. Build 7 successfully archived and exported the distribution-signed IPA and verified the app and widget App Group entitlements. Upload stopped at API credential format validation. Build 8 accepts raw or Base64 P8 and reports individual credential format errors. On 2027-01-01, after correcting the P8 secret, [Build 8 successfully uploaded to App Store Connect](https://github.com/midsubspace/Iter-Vitae/actions/runs/53160809776). Apple reported zero errors and one warning: iOS 27 SDK/Xcode 27 or later will be required starting April 2027; update the signed workflow before that deadline while retaining the iOS 17 deployment target where supported. Apple processing, installation, backups, persistence and widgets still require confirmation on an iPhone. In [App Store Connect](https://appstoreconnect.apple.com/apps), select Iter Vitae → TestFlight, resolve any export compliance prompts, add your Apple account to an internal testing group, then install via TestFlight. Export a JSON backup to iCloud Drive **before** replacing/removing the previous Sideloadly installation, since changing signing teams can prevent in-place updates or access to the old app container. Restore the backup after installation if needed.
+Build 6 unsigned compilation passed; initial signed attempts failed during P12 import (corrected by using compatible PKCS#12 encryption) and profile lookup. Build 7 successfully archived and exported the distribution-signed IPA and verified the app and widget App Group entitlements. Upload stopped at API credential format validation. Build 8 accepts raw or Base64 P8 and reports individual credential format errors. On 2027-01-01, after correcting the P8 secret, [Build 8 successfully uploaded to App Store Connect](https://github.com/midsubspace/Iter-Vitae/actions/runs/53160809776). Apple reported zero errors and one warning: iOS 27 SDK/Xcode 27 or later will be required starting April 2027; update the signed workflow before that deadline while retaining the iOS 17 deployment target where supported. Apple processed Build 8; the owner completed the export compliance questionnaire, installed via internal TestFlight, restored existing tracker data and confirmed a working Home Screen widget on 2027-01-01. This establishes a device-verified baseline for those three functions. Full tracker regression, all widget sizes, scheduled transitions, and long-term persistence have not yet been verified. Future builds may declare ITSAppUsesNonExemptEncryption=NO while the app's encryption usage remains unchanged; reassess if encryption is added. In [App Store Connect](https://appstoreconnect.apple.com/apps), select Iter Vitae → TestFlight, resolve any export compliance prompts, add your Apple account to an internal testing group, then install via TestFlight. Export a JSON backup to iCloud Drive **before** replacing/removing the previous Sideloadly installation, since changing signing teams can prevent in-place updates or access to the old app container. Restore the backup after installation if needed.
+
+### Build 8 device acceptance — 2027-01-01
+
+- [x] TestFlight upload and processing
+- [x] Internal TestFlight installation
+- [x] Existing tracking data restored from backup
+- [x] Home Screen widget working with signed App Group
+- [ ] Full physical-device regression and public release approval
+
+Build 8 is the verified internal-testing baseline, not a public App Store release. Preserve the bundle identifiers, App Group and backup compatibility in future builds.
