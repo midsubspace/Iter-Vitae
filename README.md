@@ -7,7 +7,7 @@ Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original co
 ## Project identity
 - **Custom bundle ID (sideloading):** `com.midsubspace.itervitae`
 - SwiftUI, SwiftData, iOS 17+
-- Version 1.0, latest successful build 5 (CI assigns the workflow run number)
+- Version 1.0, latest successful unsigned build 6 (CI assigns the workflow run number)
 - No ads, subscriptions, purchases, mandatory accounts or tracker limits.
 - Local-first, offline functionality.
 - GitHub Actions macOS builds, unsigned IPA for sideloading; signed TestFlight distribution on main.
@@ -120,11 +120,11 @@ The main-branch workflow retains the unsigned IPA for Sideloadly and adds a sepa
 | App | `com.midsubspace.itervitae` | Iter Vitae App Store |
 | Widget | `com.midsubspace.itervitae.widgets` | Iter Vitae Widgets App Store |
 
-Both profiles must authorize `group.com.midsubspace.itervitae`, use the same Apple team and valid distribution certificate. The job imports the certificate into a temporary keychain and selects profiles by UUID. Repository Actions secrets required (values must never be committed):
+Both profiles must authorize `group.com.midsubspace.itervitae`, use the same Apple team and valid distribution certificate. The job imports the certificate into a temporary keychain and selects profiles using their embedded names and verifies the certificate is included in both. Repository Actions secrets required (values must never be committed):
 
 - `APPLE_TEAM_ID`
 - `BUILD_CERTIFICATE_BASE64` (distribution P12), `P12_PASSWORD`
 - `BUILD_PROVISION_PROFILE_BASE64`, `WIDGET_PROVISION_PROFILE_BASE64`
 - `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY` (raw P8 contents)
 
-The first signed upload is experimental until Apple processes it and installation, backups, persistence and widgets are confirmed on an iPhone. In [App Store Connect](https://appstoreconnect.apple.com/apps), select Iter Vitae → TestFlight, resolve any export compliance prompts, add your Apple account to an internal testing group, then install via TestFlight. Export a JSON backup to iCloud Drive **before** replacing/removing the previous Sideloadly installation, since changing signing teams can prevent in-place updates or access to the old app container. Restore the backup after installation if needed.
+Build 6 unsigned compilation passed; initial signed attempts failed during P12 import (corrected by using compatible PKCS#12 encryption) and profile lookup. Build 7 retries profile lookup by name and checks the imported certificate against both profiles. The first signed upload is experimental until Apple processes it and installation, backups, persistence and widgets are confirmed on an iPhone. In [App Store Connect](https://appstoreconnect.apple.com/apps), select Iter Vitae → TestFlight, resolve any export compliance prompts, add your Apple account to an internal testing group, then install via TestFlight. Export a JSON backup to iCloud Drive **before** replacing/removing the previous Sideloadly installation, since changing signing teams can prevent in-place updates or access to the old app container. Restore the backup after installation if needed.
