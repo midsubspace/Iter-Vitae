@@ -248,22 +248,42 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          keys="$HOME/.appstoreconnect/private_keys"
-          mkdir -p "$keys"
           python3 - <<'PY'
-          import os, re
+          import base64, binascii, os, re, subprocess, tempfile, uuid
           from pathlib import Path
-          key_id = os.environ["APP_STORE_CONNECT_KEY_ID"]
-          issuer = os.environ["APP_STORE_CONNECT_ISSUER_ID"]
-          key = os.environ["APP_STORE_CONNECT_API_KEY"].strip()
-          if not re.fullmatch(r"[A-Z0-9]{10}", key_id) or not issuer or not key.startswith("-----BEGIN PRIVATE KEY-----"):
-              raise SystemExit("Missing or malformed App Store Connect API secrets (P8 must be raw text)")
-          p = Path.home() / ".appstoreconnect/private_keys" / ("AuthKey_" + key_id + ".p8")
-          p.write_text(key + "\n")
+          key_id = os.environ["APP_STORE_CONNECT_KEY_ID"].strip().lstrip("\ufeff").strip()
+          issuer = os.environ["APP_STORE_CONNECT_ISSUER_ID"].strip().lstrip("\ufeff").strip()
+          if not re.fullmatch(r"[A-Z0-9]{10}", key_id):
+              raise SystemExit("APP_STORE_CONNECT_KEY_ID must be the 10-character key ID")
+          try:
+              issuer = str(uuid.UUID(issuer))
+          except ValueError:
+              raise SystemExit("APP_STORE_CONNECT_ISSUER_ID must be the App Store Connect team issuer UUID")
+          key = os.environ.pop("APP_STORE_CONNECT_API_KEY").strip().lstrip("\ufeff").strip()
+          key = key.replace("\\r\\n", "\n").replace("\\n", "\n")
+          if not key.startswith("-----BEGIN PRIVATE KEY-----"):
+              try:
+                  key = base64.b64decode("".join(key.split()), validate=True).decode("utf-8-sig").strip()
+              except (ValueError, UnicodeError, binascii.Error):
+                  raise SystemExit("APP_STORE_CONNECT_API_KEY must contain the downloaded .p8 file, as raw PEM or Base64")
+          if not key.startswith("-----BEGIN PRIVATE KEY-----") or not key.endswith("-----END PRIVATE KEY-----"):
+              raise SystemExit("APP_STORE_CONNECT_API_KEY is missing the P8 private key header or footer")
+          with tempfile.TemporaryDirectory(prefix="itervitae-api-", dir=os.environ["RUNNER_TEMP"]) as keys:
+              p = Path(keys) / ("AuthKey_" + key_id + ".p8")
+              p.write_text(key + "\n")
+              p.chmod(0o600)
+              validated = subprocess.run(["openssl", "pkey", "-in", str(p), "-noout", "-check"],
+                                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              if validated.returncode:
+                  raise SystemExit("APP_STORE_CONNECT_API_KEY does not contain a valid private key")
+              print("App Store Connect credential format verified", flush=True)
+              env = os.environ.copy()
+              env["API_PRIVATE_KEYS_DIR"] = keys
+              result = subprocess.run(["xcrun", "altool", "--upload-app", "--type", "ios",
+                                       "--file", str(Path(os.environ["RUNNER_TEMP"]) / "IterVitaeExport/IterVitae.ipa"),
+                                       "--apiKey", key_id, "--apiIssuer", issuer], env=env)
+              raise SystemExit(result.returncode)
           PY
-          trap 'rm -f "$keys/AuthKey_$APP_STORE_CONNECT_KEY_ID.p8"' EXIT
-          xcrun altool --upload-app --type ios --file "$RUNNER_TEMP/IterVitaeExport/IterVitae.ipa" \
-            --apiKey "$APP_STORE_CONNECT_KEY_ID" --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
       - name: Remove temporary signing materials
         if: always()
         run: |
