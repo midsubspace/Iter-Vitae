@@ -7,10 +7,10 @@ Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original co
 ## Project identity
 - **Custom bundle ID (sideloading):** `com.midsubspace.itervitae`
 - SwiftUI, SwiftData, iOS 17+
-- Version 1.0, latest successful build 4 (CI assigns the workflow run number)
+- Version 1.0, latest successful build 5 (CI assigns the workflow run number)
 - No ads, subscriptions, purchases, mandatory accounts or tracker limits.
 - Local-first, offline functionality.
-- GitHub Actions macOS builds, unsigned IPA for sideloading; optional signed distribution later.
+- GitHub Actions macOS builds, unsigned IPA for sideloading; signed TestFlight distribution on main.
 
 ## Roadmap
 ### 1.0: Core
@@ -32,7 +32,8 @@ Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original co
 ### 1.2: Widgets and privacy
 - [x] Small, medium and large configurable Home Screen widgets for habits and events (requires compatible App Group signing)
 - [ ] Lock Screen widgets
-- [ ] Face ID/PIN protection, CSV/JSON export, backup and restore
+- [x] JSON export/import, restore safety copies and optional daily local backups
+- [ ] Face ID/PIN protection, CSV export
 
 ### 1.3: Advanced
 - [ ] Optional iCloud sync, Apple Watch companion, advanced counter formatting, sharing cards
@@ -73,7 +74,7 @@ User delegated remaining design decisions to the recommended approach. These pro
 
 ## Building and installing version 1.0
 
-Latest successful artifact: [IterVitae-v1.0-build-4](https://github.com/midsubspace/Iter-Vitae/actions/runs/50451645496/artifacts/17294299804) (unsigned IPA inside artifact ZIP).
+Latest successful build: [IterVitae-v1.0-build-5](https://github.com/midsubspace/Iter-Vitae/actions/runs/53052064245) (unsigned IPA inside artifact ZIP).
 
 **Custom bundle identifier:** `com.midsubspace.itervitae`
 
@@ -90,7 +91,7 @@ For local macOS development, run `python3 scripts/generate_icon.py` before openi
 - Current streak calculations use the latest reset. Reset records can be corrected or removed; savings estimates apply to the current streak rather than lifetime totals. Average streak uses completed streaks only; the longest includes the current streak.
 - Recurring events calculate dates from their original anchor. Past scheduled occurrences are derived, not confirmation of attendance, and history shows at most 30 per recurring tracker. All-day dates use local calendar midnight. Recurrence and time displays follow the device calendar/time zone.
 - The dashboard defaults to cards; switch to compact rows and filter by type or category. Pin favorites above other trackers. For manual ordering, select All, clear category filtering, choose Manual sorting and tap Edit. Saved custom dashboards, nested folders and custom image backgrounds are still planned.
-- This release does not implement reminders, journals, Lock Screen widgets, lock, backups/export, iCloud or Apple Watch. Local records may be lost if the app is deleted. No health benefits or outcomes are promised.
+- This release does not implement reminders, journals, Lock Screen widgets, lock, automatic cloud synchronization or Apple Watch. Local records may be lost if the app is deleted. No health benefits or outcomes are promised.
 - Physical iPhone testing remains necessary. The first tests should cover creation/editing of each tracker type, restart persistence, recurring February/leap-day events, reset correction, archive/restore and countdown completion.
 
 ## Home Screen widgets
@@ -105,5 +106,25 @@ The widget uses system-managed live date text and scheduled timeline entries. iO
 
 **Sideloading:** The IPA is unsigned and must be re-signed. Both the app and extension must be signed for the same team and provisioned with the exact shared App Group above. The artifact includes matching entitlements for signing. Sideloaders that strip the extension, omit App Groups, or rewrite the group ID may not support functioning widgets; free personal signing may not grant this capability. If Settings → Widgets reports an unavailable shared container, the main app still uses the original local database but widgets will not have tracker data. Do not delete the existing app just to troubleshoot widgets. No paid app subscription is required; Apple provisioning costs/limitations are separate.
 
-## Build 5 backup update (pending CI and device testing)
+## Build 5 backup update (CI passed; device testing pending)
 Settings → Backup and restore supports JSON export/import through Files, including iCloud Drive and installed third-party providers. Restore previews date/count, validates records and creates a local safety copy before replacing data. Optional daily local backups retain seven copies. No schema or bundle ID changes. Cloud export is manual; automatic cloud backups, encryption and live sync remain planned. JSON exports contain sensitive information; store privately. Verify a cloud export and restore before changing signing identities. Local copies alone do not survive uninstall.
+
+## TestFlight distribution (Build 6 onward)
+
+The main-branch workflow retains the unsigned IPA for Sideloadly and adds a separate distribution job after the unsigned build passes. The distribution job uses Xcode 26, signs the app and WidgetKit extension using their respective App Store profiles, checks the shared App Group and uploads the exported IPA to App Store Connect. It does not submit for public App Store review. A manual run on main follows the same process. Run numbers remain shared by both jobs. Start a new workflow run rather than re-uploading an already accepted build number.
+
+### Signing configuration / maintenance
+
+| Target | Bundle identifier | App Store profile |
+|---|---|---|
+| App | `com.midsubspace.itervitae` | Iter Vitae App Store |
+| Widget | `com.midsubspace.itervitae.widgets` | Iter Vitae Widgets App Store |
+
+Both profiles must authorize `group.com.midsubspace.itervitae`, use the same Apple team and valid distribution certificate. The job imports the certificate into a temporary keychain and selects profiles by UUID. Repository Actions secrets required (values must never be committed):
+
+- `APPLE_TEAM_ID`
+- `BUILD_CERTIFICATE_BASE64` (distribution P12), `P12_PASSWORD`
+- `BUILD_PROVISION_PROFILE_BASE64`, `WIDGET_PROVISION_PROFILE_BASE64`
+- `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY` (raw P8 contents)
+
+The first signed upload is experimental until Apple processes it and installation, backups, persistence and widgets are confirmed on an iPhone. In [App Store Connect](https://appstoreconnect.apple.com/apps), select Iter Vitae → TestFlight, resolve any export compliance prompts, add your Apple account to an internal testing group, then install via TestFlight. Export a JSON backup to iCloud Drive **before** replacing/removing the previous Sideloadly installation, since changing signing teams can prevent in-place updates or access to the old app container. Restore the backup after installation if needed.
