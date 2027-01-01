@@ -7,7 +7,7 @@ Free, privacy-first iOS habit, quit, countdown and count-up tracker. Original co
 ## Project identity
 - **Custom bundle ID (sideloading):** `com.midsubspace.itervitae`
 - SwiftUI, SwiftData, iOS 17+
-- Version 1.0, latest successful unsigned build 7 (CI assigns the workflow run number)
+- Version 1.0, latest successful build 8 (first successful TestFlight upload) (CI assigns the workflow run number)
 - No ads, subscriptions, purchases, mandatory accounts or tracker limits.
 - Local-first, offline functionality.
 - GitHub Actions macOS builds, unsigned IPA for sideloading; signed TestFlight distribution on main.
@@ -74,7 +74,7 @@ User delegated remaining design decisions to the recommended approach. These pro
 
 ## Building and installing version 1.0
 
-Latest successful build: [IterVitae-v1.0-build-5](https://github.com/midsubspace/Iter-Vitae/actions/runs/53052064245) (unsigned IPA inside artifact ZIP).
+Latest successful build: [IterVitae-v1.0-build-8](https://github.com/midsubspace/Iter-Vitae/actions/runs/53160809776) (unsigned IPA inside artifact ZIP).
 
 **Custom bundle identifier:** `com.midsubspace.itervitae`
 
@@ -127,4 +127,4 @@ Both profiles must authorize `group.com.midsubspace.itervitae`, use the same App
 - `BUILD_PROVISION_PROFILE_BASE64`, `WIDGET_PROVISION_PROFILE_BASE64`
 - `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY` (raw P8 contents or Base64 of the P8 file)
 
-Build 6 unsigned compilation passed; initial signed attempts failed during P12 import (corrected by using compatible PKCS#12 encryption) and profile lookup. Build 7 successfully archived and exported the distribution-signed IPA and verified the app and widget App Group entitlements. Upload stopped at API credential format validation. Build 8 accepts raw or Base64 P8 and reports individual credential format errors. The first signed upload is experimental until Apple processes it and installation, backups, persistence and widgets are confirmed on an iPhone. In [App Store Connect](https://appstoreconnect.apple.com/apps), select Iter Vitae → TestFlight, resolve any export compliance prompts, add your Apple account to an internal testing group, then install via TestFlight. Export a JSON backup to iCloud Drive **before** replacing/removing the previous Sideloadly installation, since changing signing teams can prevent in-place updates or access to the old app container. Restore the backup after installation if needed.
+Build 6 unsigned compilation passed; initial signed attempts failed during P12 import (corrected by using compatible PKCS#12 encryption) and profile lookup. Build 7 successfully archived and exported the distribution-signed IPA and verified the app and widget App Group entitlements. Upload stopped at API credential format validation. Build 8 accepts raw or Base64 P8 and reports individual credential format errors. On 2027-01-01, after correcting the P8 secret, [Build 8 successfully uploaded to App Store Connect](https://github.com/midsubspace/Iter-Vitae/actions/runs/53160809776). Apple reported zero errors and one warning: iOS 27 SDK/Xcode 27 or later will be required starting April 2027; update the signed workflow before that deadline while retaining the iOS 17 deployment target where supported. Apple processing, installation, backups, persistence and widgets still require confirmation on an iPhone. In [App Store Connect](https://appstoreconnect.apple.com/apps), select Iter Vitae → TestFlight, resolve any export compliance prompts, add your Apple account to an internal testing group, then install via TestFlight. Export a JSON backup to iCloud Drive **before** replacing/removing the previous Sideloadly installation, since changing signing teams can prevent in-place updates or access to the old app container. Restore the backup after installation if needed.
